@@ -1,0 +1,172 @@
+{
+  "version": "0.1.0",
+  "name": "Kitapçı — Altyapı ve Satış",
+  "tiles": [
+    {
+      "id": "satis-log",
+      "x": 0,
+      "y": 0,
+      "w": 6,
+      "h": 6,
+      "config": {
+        "name": "Satış (log sayısı)",
+        "source": "Logs",
+        "displayType": "number",
+        "granularity": "auto",
+        "select": [
+          {
+            "aggFn": "count",
+            "aggCondition": "",
+            "aggConditionLanguage": "lucene",
+            "valueExpression": "",
+            "alias": "Satış"
+          }
+        ],
+        "where": "ServiceName:\"katalog\" \"Satış yapıldı\"",
+        "whereLanguage": "lucene"
+      }
+    },
+    {
+      "id": "satis-metrik",
+      "x": 6,
+      "y": 0,
+      "w": 6,
+      "h": 6,
+      "config": {
+        "name": "Satış (kitapci.satis, Sum)",
+        "source": "Metrics",
+        "displayType": "number",
+        "granularity": "auto",
+        "select": [
+          {
+            "aggFn": "sum",
+            "aggCondition": "",
+            "aggConditionLanguage": "lucene",
+            "valueExpression": "Value",
+            "metricName": "kitapci.satis",
+            "metricType": "sum"
+          }
+        ],
+        "where": "",
+        "whereLanguage": "lucene"
+      }
+    },
+    {
+      "id": "satis-sql",
+      "x": 12,
+      "y": 0,
+      "w": 12,
+      "h": 6,
+      "config": {
+        "name": "Satılan kitaplar (SQL)",
+        "displayType": "table",
+        "configType": "sql",
+        "sqlTemplate": "SELECT\n  kitap,\n  sum(son - onceki) AS satis\nFROM (\n  SELECT\n    Attributes['kitap.ad'] AS kitap,\n    ResourceAttributes['service.instance.id'] AS ornek,\n    argMaxIf(Value, TimeUnix, TimeUnix <= $__toTime) AS son,\n    argMaxIf(Value, TimeUnix, TimeUnix < $__fromTime) AS onceki\n  FROM otel_metrics_sum\n  WHERE MetricName = 'kitapci.satis' AND TimeUnix <= $__toTime\n  GROUP BY kitap, ornek\n)\nGROUP BY kitap\nHAVING satis > 0\nORDER BY satis DESC",
+        "connection": "Local ClickHouse"
+      }
+    },
+    {
+      "id": "satis-zaman",
+      "x": 0,
+      "y": 6,
+      "w": 12,
+      "h": 10,
+      "config": {
+        "name": "Satışlar (kitapci.satis)",
+        "source": "Metrics",
+        "displayType": "stacked_bar",
+        "granularity": "auto",
+        "select": [
+          {
+            "aggFn": "sum",
+            "aggCondition": "",
+            "aggConditionLanguage": "lucene",
+            "valueExpression": "Value",
+            "metricName": "kitapci.satis",
+            "metricType": "sum"
+          }
+        ],
+        "where": "",
+        "whereLanguage": "lucene",
+        "groupBy": "Attributes['kitap.ad']"
+      }
+    },
+    {
+      "id": "pg-baglanti",
+      "x": 12,
+      "y": 6,
+      "w": 12,
+      "h": 10,
+      "config": {
+        "name": "PostgreSQL bağlantı sayısı (SQL)",
+        "displayType": "line",
+        "configType": "sql",
+        "sqlTemplate": "SELECT\n  $__timeInterval(TimeUnix) AS zaman,\n  max(Value) AS baglanti\nFROM otel_metrics_sum\nWHERE MetricName = 'postgresql.backends'\n  AND $__timeFilter(TimeUnix)\nGROUP BY zaman\nORDER BY zaman",
+        "connection": "Local ClickHouse"
+      }
+    },
+    {
+      "id": "cpu",
+      "x": 0,
+      "y": 16,
+      "w": 12,
+      "h": 10,
+      "config": {
+        "name": "CPU kullanımı (user + system)",
+        "source": "Metrics",
+        "displayType": "line",
+        "granularity": "auto",
+        "select": [
+          {
+            "aggFn": "avg",
+            "aggCondition": "",
+            "aggConditionLanguage": "lucene",
+            "valueExpression": "Value",
+            "alias": "CPU",
+            "metricName": "system.cpu.utilization",
+            "metricType": "gauge"
+          }
+        ],
+        "where": "Attributes.state:\"user\" OR Attributes.state:\"system\"",
+        "whereLanguage": "lucene",
+        "groupBy": "Attributes['state']",
+        "numberFormat": {
+          "output": "percent",
+          "mantissa": 1
+        }
+      }
+    },
+    {
+      "id": "bellek",
+      "x": 12,
+      "y": 16,
+      "w": 12,
+      "h": 10,
+      "config": {
+        "name": "Bellek kullanımı (used)",
+        "source": "Metrics",
+        "displayType": "line",
+        "granularity": "auto",
+        "select": [
+          {
+            "aggFn": "avg",
+            "aggCondition": "",
+            "aggConditionLanguage": "lucene",
+            "valueExpression": "Value",
+            "alias": "Bellek",
+            "metricName": "system.memory.utilization",
+            "metricType": "gauge"
+          }
+        ],
+        "where": "Attributes.state:\"used\"",
+        "whereLanguage": "lucene",
+        "groupBy": "",
+        "numberFormat": {
+          "output": "percent",
+          "mantissa": 1
+        }
+      }
+    }
+  ],
+  "filters": []
+}

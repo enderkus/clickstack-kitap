@@ -1,0 +1,23 @@
+/* Kapak: hem PDF'in ilk sayfası hem EPUB kapak görseli. Ölçüler kapak kutusunun genişliğine (cqw) göredir. */
+.kapak {
+  container-type: size;
+  position: relative; overflow: hidden; box-sizing: border-box;
+  background: #0f1720; color: #f4f1ea;
+  font-family: "Source Sans 3", "Liberation Sans", sans-serif;
+  padding: 11cqw 9cqw 0 9cqw;
+}
+.kapak-gorseli { margin: 0; }
+.kapak-gorseli .kapak { width: 100vw; height: 100vh; }
+.kapak-ust { font-size: 3.2cqw; letter-spacing: .04em; color: #f5b700; font-weight: 600; }  /* büyük harfe çevirmiyoruz: tr dilinde "i" -> "İ" olur */
+.kapak-baslik { margin-top: 9cqw; font-size: 11.5cqw; line-height: 1.02; font-weight: 700; letter-spacing: -.01em; }
+.kapak-alt { margin-top: 4cqw; font-size: 5cqw; line-height: 1.2; color: #c9d3dd; font-weight: 400; }
+.kapak-cizgi { margin-top: 7cqw; width: 16cqw; height: 1.1cqw; background: #f5b700; }
+.kapak-not { margin-top: 5cqw; font-size: 3.2cqw; line-height: 1.55; color: #9fb0c0; }
+.kapak-yazar { margin-top: 6cqw; font-size: 4.2cqw; font-weight: 600; }
+.kapak-grafik {
+  position: absolute; left: 9cqw; right: 9cqw; bottom: 0; height: 34%;
+  display: flex; align-items: flex-end; gap: 1.2cqw;
+}
+.kapak-grafik i { flex: 1; background: linear-gradient(#2b6f8f, #1d3c52); border-radius: .6cqw .6cqw 0 0; }
+.kapak-grafik i.sivri { background: linear-gradient(#f5b700, #b8860b); }
+.kapak-yazar { color: #f4f1ea; }

@@ -1,0 +1,8 @@
+{
+  "name": "clickstack-kitap-ekran-goruntusu",
+  "private": true,
+  "description": "Kitaptaki ekran görüntülerini üreten ve arayüz adımlarını doğrulayan Playwright betikleri",
+  "dependencies": {
+    "playwright": "1.66.1"
+  }
+}

@@ -1,0 +1,18 @@
+/* MkDocs Material renkleri kapakla uyumlu: koyu lacivert ve kehribar */
+:root, [data-md-color-scheme="default"] {
+  --md-primary-fg-color: #0f1720;
+  --md-primary-fg-color--light: #23303d;
+  --md-primary-fg-color--dark: #0a1016;
+  --md-accent-fg-color: #c98f00;
+}
+[data-md-color-scheme="slate"] {
+  --md-primary-fg-color: #0f1720;
+  --md-accent-fg-color: #f5b700;
+  --md-typeset-a-color: #7fb3ff;
+}
+.md-typeset img { border: 1px solid var(--md-default-fg-color--lightest); border-radius: 3px; }
+.md-typeset .indir { overflow: hidden; margin: 1.5em 0 2em; }
+.md-typeset .indir img.kapak-kucuk { float: right; width: 180px; margin: 0 0 1em 1.5em; border: none;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, .25); }
+.md-typeset .indir .md-button { margin: .25em .4em .25em 0; }
+.md-typeset pre > code { font-size: .78rem; }

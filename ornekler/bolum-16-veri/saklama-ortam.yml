@@ -1,0 +1,15 @@
+# Bölüm 16: Bölüm 15'teki Compose kurulumunda saklama sürelerini ortam değişkenleriyle ayarlamak.
+# Kullanım (bolum-15-compose klasöründe):
+#   docker compose -f docker-compose.yml -f ../bolum-16-veri/saklama-ortam.yml up -d
+# RECONCILE için collector kullanıcısının ALTER TTL yetkisi olmalı (yönetici kullanıcıyla):
+#   GRANT ALTER TTL ON otel.* TO clickstack_ingest;
+services:
+  otel-collector:
+    environment:
+      HYPERDX_OTEL_EXPORTER_TABLES_TTL: 720h      # varsayılan: bütün tablolar 30 gün
+      HYPERDX_OTEL_EXPORTER_LOGS_TTL: 336h        # log'lar 14 gün
+      HYPERDX_OTEL_EXPORTER_TRACES_TTL: 168h      # trace'ler 7 gün
+      HYPERDX_OTEL_EXPORTER_SESSIONS_TTL: 168h    # oturum kayıtları 7 gün
+      HYPERDX_OTEL_EXPORTER_METRICS_TTL: 2160h    # metrikler 90 gün
+      # Tablolar zaten varsa, TTL'lerini yukarıdaki değerlere getir
+      HYPERDX_OTEL_EXPORTER_RECONCILE_TABLE_TTL: "true"

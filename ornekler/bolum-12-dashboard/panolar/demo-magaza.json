@@ -1,0 +1,291 @@
+{
+  "version": "0.1.0",
+  "name": "Demo Mağaza — Servis Sağlığı",
+  "tiles": [
+    {
+      "id": "istek",
+      "x": 0,
+      "y": 0,
+      "w": 6,
+      "h": 5,
+      "config": {
+        "name": "Toplam istek",
+        "source": "Traces",
+        "displayType": "number",
+        "granularity": "auto",
+        "select": [
+          {
+            "aggFn": "count",
+            "aggCondition": "",
+            "aggConditionLanguage": "lucene",
+            "valueExpression": "",
+            "alias": "İstek"
+          }
+        ],
+        "where": "ServiceName:\"magaza-web\" SpanKind:\"Server\"",
+        "whereLanguage": "lucene",
+        "numberFormat": {
+          "output": "number",
+          "thousandSeparated": true,
+          "mantissa": 0
+        }
+      }
+    },
+    {
+      "id": "hata",
+      "x": 6,
+      "y": 0,
+      "w": 6,
+      "h": 5,
+      "config": {
+        "name": "Hata yüzdesi",
+        "source": "Traces",
+        "displayType": "number",
+        "granularity": "auto",
+        "select": [
+          {
+            "aggFn": "count",
+            "aggCondition": "StatusCode:\"Error\"",
+            "aggConditionLanguage": "lucene",
+            "valueExpression": "",
+            "alias": "Hatalı"
+          },
+          {
+            "aggFn": "count",
+            "aggCondition": "",
+            "aggConditionLanguage": "lucene",
+            "valueExpression": "",
+            "alias": "Toplam"
+          }
+        ],
+        "where": "ServiceName:\"magaza-web\" SpanKind:\"Server\"",
+        "whereLanguage": "lucene",
+        "formulas": [
+          {
+            "expression": "A / B * 100",
+            "alias": "Hata yüzdesi"
+          }
+        ],
+        "numberFormat": {
+          "output": "number",
+          "mantissa": 2,
+          "unit": "%"
+        }
+      }
+    },
+    {
+      "id": "p95",
+      "x": 12,
+      "y": 0,
+      "w": 6,
+      "h": 5,
+      "config": {
+        "name": "p95 süre (ms)",
+        "source": "Traces",
+        "displayType": "number",
+        "granularity": "auto",
+        "select": [
+          {
+            "aggFn": "quantile",
+            "aggCondition": "",
+            "aggConditionLanguage": "lucene",
+            "valueExpression": "Duration / 1e6",
+            "alias": "p95",
+            "level": 0.95
+          }
+        ],
+        "where": "ServiceName:\"magaza-web\" SpanKind:\"Server\"",
+        "whereLanguage": "lucene",
+        "numberFormat": {
+          "output": "number",
+          "mantissa": 0,
+          "unit": "ms"
+        }
+      }
+    },
+    {
+      "id": "tutar",
+      "x": 18,
+      "y": 0,
+      "w": 6,
+      "h": 5,
+      "config": {
+        "name": "Tahsil edilen ödeme (TL)",
+        "source": "Logs",
+        "displayType": "number",
+        "granularity": "auto",
+        "select": [
+          {
+            "aggFn": "sum",
+            "aggCondition": "",
+            "aggConditionLanguage": "lucene",
+            "valueExpression": "toFloat64OrZero(LogAttributes['odeme.tutar'])",
+            "alias": "TL"
+          }
+        ],
+        "where": "ServiceName:\"odeme-api\" SeverityText:\"info\"",
+        "whereLanguage": "lucene",
+        "numberFormat": {
+          "output": "currency",
+          "currencySymbol": "₺",
+          "thousandSeparated": true,
+          "mantissa": 2
+        }
+      }
+    },
+    {
+      "id": "servis-istek",
+      "x": 0,
+      "y": 5,
+      "w": 12,
+      "h": 10,
+      "config": {
+        "name": "Servislere göre istek sayısı",
+        "source": "Traces",
+        "displayType": "stacked_bar",
+        "granularity": "auto",
+        "select": [
+          {
+            "aggFn": "count",
+            "aggCondition": "",
+            "aggConditionLanguage": "lucene",
+            "valueExpression": "",
+            "alias": "İstek"
+          }
+        ],
+        "where": "SpanKind:\"Server\"",
+        "whereLanguage": "lucene",
+        "groupBy": "ServiceName"
+      }
+    },
+    {
+      "id": "servis-p95",
+      "x": 12,
+      "y": 5,
+      "w": 12,
+      "h": 10,
+      "config": {
+        "name": "Servislere göre p95 süre (ms)",
+        "source": "Traces",
+        "displayType": "line",
+        "granularity": "auto",
+        "select": [
+          {
+            "aggFn": "quantile",
+            "aggCondition": "",
+            "aggConditionLanguage": "lucene",
+            "valueExpression": "Duration / 1e6",
+            "alias": "p95",
+            "level": 0.95
+          }
+        ],
+        "where": "SpanKind:\"Server\"",
+        "whereLanguage": "lucene",
+        "groupBy": "ServiceName"
+      }
+    },
+    {
+      "id": "surum",
+      "x": 0,
+      "y": 15,
+      "w": 12,
+      "h": 10,
+      "config": {
+        "name": "Ödeme servisi: sürüme göre istek",
+        "source": "Traces",
+        "displayType": "stacked_bar",
+        "granularity": "auto",
+        "select": [
+          {
+            "aggFn": "count",
+            "aggCondition": "",
+            "aggConditionLanguage": "lucene",
+            "valueExpression": "",
+            "alias": "İstek"
+          }
+        ],
+        "where": "ServiceName:\"odeme-api\" SpanName:\"POST /odeme\"",
+        "whereLanguage": "lucene",
+        "groupBy": "ResourceAttributes['service.version']"
+      }
+    },
+    {
+      "id": "uc-nokta",
+      "x": 12,
+      "y": 15,
+      "w": 12,
+      "h": 10,
+      "config": {
+        "name": "En yavaş uç noktalar",
+        "source": "Traces",
+        "displayType": "table",
+        "granularity": "auto",
+        "select": [
+          {
+            "aggFn": "quantile",
+            "aggCondition": "",
+            "aggConditionLanguage": "lucene",
+            "valueExpression": "round(Duration / 1e6)",
+            "alias": "p95 (ms)",
+            "level": 0.95
+          },
+          {
+            "aggFn": "count",
+            "aggCondition": "",
+            "aggConditionLanguage": "lucene",
+            "valueExpression": "",
+            "alias": "İstek"
+          }
+        ],
+        "where": "SpanKind:\"Server\"",
+        "whereLanguage": "lucene",
+        "groupBy": "ServiceName, SpanName",
+        "orderBy": "\"p95 (ms)\" DESC"
+      }
+    },
+    {
+      "id": "hatalar",
+      "x": 0,
+      "y": 25,
+      "w": 16,
+      "h": 10,
+      "config": {
+        "name": "Son hatalar",
+        "source": "Logs",
+        "displayType": "search",
+        "granularity": "auto",
+        "select": "Timestamp, ServiceName, Body",
+        "where": "SeverityText:\"error\"",
+        "whereLanguage": "lucene"
+      }
+    },
+    {
+      "id": "not",
+      "x": 16,
+      "y": 25,
+      "w": 8,
+      "h": 10,
+      "config": {
+        "source": "Logs",
+        "name": "Notlar",
+        "displayType": "markdown",
+        "granularity": "auto",
+        "select": [],
+        "where": "",
+        "whereLanguage": "lucene",
+        "markdown": "## Demo Mağaza\n\nBu pano *ClickStack: Sıfırdan Uzmanlığa* kitabının 12. bölümünde kurulur.\n\n- Veri: `ornekler/ortak/demo-magaza`\n- Arıza penceresi: verinin son 25-15 dakikası\n- Sürüm 1.9.0 = arıza"
+      }
+    }
+  ],
+  "filters": [
+    {
+      "id": "servis",
+      "name": "Servis",
+      "type": "QUERY_EXPRESSION",
+      "expression": "ServiceName",
+      "source": "Traces"
+    }
+  ],
+  "savedQuery": "ResourceAttributes.deployment.environment.name:\"uretim\"",
+  "savedQueryLanguage": "lucene"
+}

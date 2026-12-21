@@ -1,0 +1,31 @@
+# Bölüm 17: Küme içinden collector'a bir OTLP log kaydı gönderen tek seferlik iş (Job).
+# API anahtarı "kitap-api-anahtari" adlı Secret'tan okunur (README'ye bakın).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: veri-gonder
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 600
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: curl
+          image: curlimages/curl:8.24.0
+          env:
+            - name: API_ANAHTARI
+              valueFrom:
+                secretKeyRef:
+                  name: kitap-api-anahtari
+                  key: anahtar
+          command: ["sh", "-c"]
+          args:
+            - |
+              ZAMAN=$(date +%s)000000000
+              curl -sS -o /dev/null -w 'OTLP yanıtı: %{http_code}\n' \
+                http://clickstack-otel-collector:4318/v1/logs \
+                -H 'Content-Type: application/json' -H "authorization: $API_ANAHTARI" \
+                -d '{"resourceLogs":[{"resource":{"attributes":[{"key":"service.name","value":{"stringValue":"kubernetes-testi"}}]},
+                     "scopeLogs":[{"logRecords":[{"timeUnixNano":"'$ZAMAN'","severityText":"info",
+                     "body":{"stringValue":"Merhaba Kubernetes! Bu kayıt küme içinden geldi."}}]}]}]}'

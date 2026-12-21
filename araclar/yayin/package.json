@@ -1,0 +1,9 @@
+{
+  "name": "clickstack-kitap-yayin",
+  "private": true,
+  "description": "Kitabın kapak görselini ve PDF'ini üreten betikler (Chromium + pdf-lib)",
+  "dependencies": {
+    "pdf-lib": "1.17.1",
+    "playwright": "1.66.1"
+  }
+}

@@ -1,0 +1,12 @@
+# Container verileri (her örnek klasöründe oluşur)
+.volumes/
+# Ekran görüntüsü araçları
+node_modules/
+araclar/ekran-goruntusu/.oturum.json
+araclar/ekran-goruntusu/kesif*.png
+# Yerel ortam dosyaları
+.env.local
+__pycache__/
+*.pyc
+araclar/ekran-goruntusu/*.png
+_yayin/

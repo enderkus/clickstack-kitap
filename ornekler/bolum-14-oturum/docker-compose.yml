@@ -1,0 +1,16 @@
+# Bölüm 14: Kitapçı'nın tarayıcı arayüzü (vitrin). Bölüm 9'daki yığının (web servisi) çalışıyor olması gerekir.
+name: bolum14
+
+services:
+  vitrin:
+    build: ./vitrin
+    environment:
+      # Nginx şablonu bu değeri /otel/ isteklerine "authorization" başlığı olarak ekler
+      CLICKSTACK_API_KEY: ${CLICKSTACK_API_KEY:?CLICKSTACK_API_KEY ayarlı değil}
+    ports:
+      - "127.0.0.1:8090:80"
+
+networks:
+  default:
+    name: clickstack-ag
+    external: true

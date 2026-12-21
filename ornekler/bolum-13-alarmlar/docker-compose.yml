@@ -1,0 +1,16 @@
+# Bölüm 13: ClickStack alarm bildirimlerini yakalayan yerel webhook alıcısı.
+name: bolum13
+
+services:
+  webhook-alici:
+    image: python:3.12-slim
+    command: ["python", "-u", "/app/alici.py"]
+    volumes:
+      - ./webhook-alici:/app:ro
+    ports:
+      - "127.0.0.1:9000:9000"
+    networks: [clickstack-ag]
+
+networks:
+  clickstack-ag:
+    external: true

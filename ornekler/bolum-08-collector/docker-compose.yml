@@ -1,0 +1,39 @@
+# Bölüm 8: Ajan rolünde bir OpenTelemetry Collector ve log'unu dosyaya yazan "eski" bir uygulama.
+name: bolum08
+
+services:
+  eski-uygulama:
+    image: alpine:3.23
+    command: ["/log-yaz.sh"]
+    volumes:
+      - ./eski-uygulama/log-yaz.sh:/log-yaz.sh:ro
+      - loglar:/var/log/eski-uygulama
+
+  ajan:
+    image: otel/opentelemetry-collector-contrib:0.167.0
+    command: ["--config=/etc/otelcol-contrib/config.yaml"]
+    # Container'ın içinden bakan "system" algılayıcısı host.name olarak container kimliğini bulur.
+    # Metriklerde makinenin kendi adını görmek için onu burada veriyoruz.
+    hostname: kitapci-sunucu
+    # İmaj varsayılan olarak 10001 numaralı kullanıcıyla çalışır. Docker'ın oluşturduğu "kuyruk"
+    # volume'una yazabilmesi için root olarak çalıştırıyoruz (sunucu log'larını okuyan ajanlar çoğu zaman root'tur).
+    user: "0:0"
+    environment:
+      CLICKSTACK_API_KEY: ${CLICKSTACK_API_KEY:?CLICKSTACK_API_KEY ayarlı değil}
+    volumes:
+      - ./ajan/config.yaml:/etc/otelcol-contrib/config.yaml:ro
+      - loglar:/var/log/eski-uygulama:ro
+      - kuyruk:/var/lib/otelcol/kuyruk
+      - /:/hostfs:ro
+    ports:
+      - "127.0.0.1:14318:4318"   # uygulamalar için OTLP/HTTP (ClickStack'in 4318'iyle çakışmasın diye 14318)
+      - "127.0.0.1:13133:13133"  # sağlık kontrolü
+
+volumes:
+  loglar:
+  kuyruk:
+
+networks:
+  default:
+    name: clickstack-ag
+    external: true

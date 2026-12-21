@@ -1,0 +1,38 @@
+# Bölüm 6: Kitapçı uygulamasının katalog servisi (Python/Flask) ve veritabanı.
+# ClickStack'in Bölüm 3'teki gibi çalışıyor olması gerekir (clickstack-ag ağı onunla oluşur).
+name: kitapci
+
+services:
+  postgres:
+    image: postgres:17.7-alpine
+    environment:
+      POSTGRES_USER: kitapci
+      POSTGRES_PASSWORD: kitapci
+      POSTGRES_DB: kitapci
+    volumes:
+      - ./veritabani.sql:/docker-entrypoint-initdb.d/01-veritabani.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "kitapci"]
+      interval: 2s
+      retries: 30
+
+  katalog:
+    build: ./katalog
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:5000:5000"
+    environment:
+      OTEL_SERVICE_NAME: katalog
+      OTEL_RESOURCE_ATTRIBUTES: service.version=1.0.0,deployment.environment.name=gelistirme
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://clickstack:4318
+      OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+      OTEL_EXPORTER_OTLP_HEADERS: authorization=${CLICKSTACK_API_KEY:?CLICKSTACK_API_KEY ayarlı değil}
+      OTEL_METRIC_EXPORT_INTERVAL: "10000"
+      OTEL_SEMCONV_STABILITY_OPT_IN: http,database
+
+networks:
+  default:
+    name: clickstack-ag
+    external: true

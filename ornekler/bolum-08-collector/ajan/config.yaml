@@ -1,0 +1,126 @@
+# Ajan (agent) rolündeki OpenTelemetry Collector'ın yapılandırması.
+# Üç kaynaktan veri toplar ve hepsini ClickStack'e (ağ geçidi, gateway) iletir:
+#   1) Uygulamaların OTLP ile gönderdiği veriler (API anahtarı gerektirmeden)
+#   2) Eski uygulamanın log dosyası
+#   3) Sunucunun (host) CPU, bellek, disk ve ağ metrikleri
+
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+  file_log/eski:
+    include: [/var/log/eski-uygulama/*.log]
+    start_at: beginning
+    storage: file_storage   # dosyada nerede kaldığını hatırla: yeniden başlayınca baştan okuma
+    operators:
+      # "2026-12-21T00:10:05Z [ERROR] odeme: Kart reddedildi ..." satırını parçalarına ayır
+      - type: regex_parser
+        regex: '^(?P<zaman>\S+) \[(?P<seviye>[A-Z]+)\] (?P<bilesen>[a-z]+): (?P<mesaj>.*)$'
+        timestamp:
+          parse_from: attributes.zaman
+          layout_type: gotime
+          layout: '2006-01-02T15:04:05Z07:00'
+        severity:
+          parse_from: attributes.seviye
+      # Log gövdesi yalnızca mesaj kısmı olsun; zaman ve seviye zaten kendi alanlarında
+      - type: move
+        from: attributes.mesaj
+        to: body
+      - type: remove
+        field: attributes.zaman
+      - type: remove
+        field: attributes.seviye
+
+  host_metrics:
+    root_path: /hostfs
+    collection_interval: 10s
+    scrapers:
+      cpu:
+        metrics:
+          system.cpu.utilization:
+            enabled: true
+      memory:
+        metrics:
+          system.memory.utilization:
+            enabled: true
+      load:
+      filesystem:
+      network:
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 200
+
+  # host.name, os.type gibi resource attribute'larını ekler
+  resource_detection:
+    detectors: [env, system]
+
+  resource/eski:
+    attributes:
+      - key: service.name
+        value: eski-odeme
+        action: upsert
+      - key: deployment.environment.name
+        value: gelistirme
+        action: upsert
+
+  # Kişisel verileri ClickStack'e ulaşmadan maskele
+  transform/maskele:
+    log_statements:
+      - context: log
+        statements:
+          - replace_pattern(log.body, "\\d{4}-\\d{4}-\\d{4}-(\\d{4})", "****-****-****-$$1")
+          - replace_pattern(log.body, "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+", "***@***")
+
+exporters:
+  otlp_http/clickstack:
+    endpoint: http://clickstack:4318
+    headers:
+      authorization: ${env:CLICKSTACK_API_KEY}
+    # Veriyi biriktirip toplu gönder; ClickStack'e ulaşılamazsa kuyrukta beklet ve yeniden dene
+    sending_queue:
+      enabled: true
+      queue_size: 5000
+      storage: file_storage   # kuyruğu diskte tut: ajan yeniden başlasa da kaybolmasın
+      batch:
+        flush_timeout: 5s
+        min_size: 1000
+        max_size: 10000
+    retry_on_failure:
+      enabled: true
+      max_elapsed_time: 10m
+
+extensions:
+  health_check:
+    endpoint: 0.0.0.0:13133
+  file_storage:
+    directory: /var/lib/otelcol/kuyruk
+
+service:
+  extensions: [health_check, file_storage]
+  pipelines:
+    logs/eski:
+      receivers: [file_log/eski]
+      processors: [memory_limiter, resource/eski, transform/maskele, resource_detection]
+      exporters: [otlp_http/clickstack]
+    metrics/host:
+      receivers: [host_metrics]
+      processors: [memory_limiter, resource_detection]
+      exporters: [otlp_http/clickstack]
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter]
+      exporters: [otlp_http/clickstack]
+    metrics:
+      receivers: [otlp]
+      processors: [memory_limiter]
+      exporters: [otlp_http/clickstack]
+    logs:
+      receivers: [otlp]
+      processors: [memory_limiter]
+      exporters: [otlp_http/clickstack]

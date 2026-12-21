@@ -1,0 +1,34 @@
+# Bölüm 17: ClickStack Helm şablonu (clickstack 3.9.1) için ayarlarımız.
+# Varsayılanların tamamını görmek için: helm show values clickstack/clickstack --version 3.9.1
+clickstack:
+  deployment:
+    image:
+      tag: "2.49.0"            # şablonun varsayılanı 2.48.0; kitap boyunca 2.49.0 kullandık
+  config:
+    USAGE_STATS_ENABLED: "false"            # kullanım istatistiği gönderme (varsayılan: true)
+    HYPERDX_OTEL_EXPORTER_LOGS_TTL: "336h"  # log'lar 14 gün (Bölüm 16)
+    HYPERDX_OTEL_EXPORTER_TRACES_TTL: "168h"
+
+otel-collector:
+  image:
+    tag: "2.49.0"
+
+clickhouse:
+  cluster:
+    spec:
+      settings:
+        # "default" kullanıcısı şablonda parolasız ve ALL yetkili; küme içindeki her pod bağlanabiliyor.
+        # Parolayı hazirla.sh'nin oluşturduğu Secret'tan alıyoruz.
+        defaultUserPassword:
+          passwordType: password_sha256_hex
+          secret:
+            name: clickhouse-yonetici
+            key: parola-sha256
+        extraUsersConfig:
+          users:
+            otelcollector:
+              # Şablonun verdiği yetkilere ALTER SETTINGS'i ekliyoruz. Eksik olunca collector her açılışta
+              # "could not set the text index block size" uyarısı veriyor (Bölüm 15'teki bulgunun aynısı).
+              # Liste olduğu için Helm birleştirmez, değiştirir: bütün yetkileri yazıyoruz.
+              grants:
+                - query: "GRANT SELECT, INSERT, CREATE, SHOW, ALTER SETTINGS ON default.*"

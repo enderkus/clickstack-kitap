@@ -1,0 +1,96 @@
+/* PDF baskısı (Chromium). Sayfa numaraları CSS sayfa kenar kutularıyla basılır. */
+@page {
+  size: A4;
+  margin: 22mm 20mm 24mm 20mm;
+  @bottom-center { content: counter(page); font: 9pt "Source Sans 3", sans-serif; color: #6b7280; }
+}
+@page :first { margin: 0; @bottom-center { content: none; } }
+@page kisim { @bottom-center { content: none; } }
+@page kunye { @bottom-center { content: none; } }
+
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body {
+  margin: 0; max-width: none; padding: 0;
+  font-family: "Source Serif 4", "Liberation Serif", serif;
+  font-size: 10.5pt; line-height: 1.5; color: #1f2328;
+  text-rendering: optimizeLegibility; orphans: 3; widows: 3;
+}
+#title-block-header { display: none; }
+
+/* Kapak tam sayfa */
+.kapak { width: 210mm; height: 297mm; break-after: page; }
+
+/* İçindekiler */
+nav#TOC { break-after: page; font-family: "Source Sans 3", sans-serif; }
+nav#TOC h2 { font-size: 22pt; margin: 0 0 8mm; }
+nav#TOC ul { list-style: none; padding-left: 0; margin: 0; }
+nav#TOC > ul > li { margin-top: 4mm; font-weight: 700; font-size: 11pt; }
+nav#TOC > ul > li > ul { margin-top: 1.5mm; }
+nav#TOC > ul > li > ul > li { font-weight: 400; font-size: 10pt; margin: .8mm 0 .8mm 5mm; }
+nav#TOC a { color: inherit; text-decoration: none; }
+
+/* Başlıklar: # Kısım, ## Bölüm (önsöz # düzeyinde), ### ve #### bölüm içi */
+h1, h2, h3, h4, h5 { font-family: "Source Sans 3", sans-serif; color: #111827; break-after: avoid; line-height: 1.25; }
+section.kisim > h1 {
+  page: kisim; break-before: page; break-after: page;
+  margin: 0; padding-top: 95mm; text-align: center; font-size: 30pt; color: #0f1720;
+}
+section.kisim > h1::after { content: ""; display: block; width: 30mm; height: 2.5mm; margin: 8mm auto 0; background: #f5b700; }
+section.level1:not(.kisim) > h1, section.level2 > h2 {
+  break-before: page; font-size: 22pt; margin: 0 0 8mm; padding-bottom: 4mm; border-bottom: 2px solid #f5b700;
+}
+section.level3 > h3 { font-size: 14.5pt; margin: 9mm 0 3mm; }
+section.level4 > h4 { font-size: 12pt; margin: 6mm 0 2mm; }
+h5 { font-size: 10.5pt; }
+p { margin: 0 0 3mm; }
+a { color: #1d4f91; text-decoration: none; }
+strong { font-weight: 700; }
+
+/* Kod */
+code { font-family: "JetBrains Mono", "Liberation Mono", monospace; font-size: .86em; }
+p code, li code, td code { background: #f1f3f5; padding: .1em .25em; border-radius: 2px; overflow-wrap: anywhere; }
+div.sourceCode, pre { margin: 2.5mm 0 4mm; }
+pre {
+  font-family: "JetBrains Mono", "Liberation Mono", monospace; font-size: 8.4pt; line-height: 1.38;
+  background: #f6f7f9; border: 1px solid #e3e6ea; border-left: 3px solid #9aa5b1;
+  padding: 2.5mm 3mm; white-space: pre; overflow: hidden; break-inside: auto;
+}
+pre code { font-size: inherit; background: none; padding: 0; }
+div.sourceCode { background: none; }
+
+/* Görseller */
+figure { margin: 4mm 0 5mm; break-inside: avoid; text-align: center; }
+figure img, p > img { max-width: 100%; max-height: 125mm; border: 1px solid #d9dde3; }
+figcaption { font-family: "Source Sans 3", sans-serif; font-size: 8.8pt; color: #4b5563; margin-top: 1.5mm; }
+
+/* Tablolar */
+table { width: 100%; border-collapse: collapse; margin: 3mm 0 5mm; font-family: "Source Sans 3", sans-serif; font-size: 9pt; line-height: 1.35; }
+thead { display: table-header-group; }
+th { text-align: left; background: #eef1f4; font-weight: 600; }
+th, td { border: 1px solid #d9dde3; padding: 1.4mm 2mm; vertical-align: top; }
+tr { break-inside: avoid; }
+
+/* Listeler ve alıntılar */
+ul, ol { margin: 0 0 3mm; padding-left: 6mm; }
+li { margin: .8mm 0; }
+blockquote { margin: 3mm 0; padding: 0 0 0 4mm; border-left: 3px solid #d0d7de; color: #374151; }
+
+/* Not, Dikkat, İpucu, Perde arkası kutuları */
+div.kutu { margin: 4mm 0; padding: 2.5mm 4mm; border-left: 4px solid; border-radius: 2px; break-inside: avoid-page; font-size: 10pt; }
+div.kutu > :last-child { margin-bottom: 0; }
+div.kutu pre { background: #ffffffaa; }
+div.kutu.not { background: #eef4fb; border-color: #3b7dd8; }
+div.kutu.dikkat { background: #fdf3e7; border-color: #e07b00; }
+div.kutu.ipucu { background: #ecf7ef; border-color: #2f9e55; }
+div.kutu.perde-arkasi { background: #f2f0fa; border-color: #7360c8; }
+
+hr { border: none; border-top: 1px solid #d0d7de; margin: 6mm 0; }
+
+/* Künye: kapaktan sonraki sayfa */
+.kunye { page: kunye; break-after: page; padding-top: 150mm; font-family: "Source Sans 3", sans-serif; font-size: 10pt; color: #374151; }
+.kunye-baslik { font-size: 16pt; font-weight: 700; color: #111827; }
+.kunye-alt { font-size: 11pt; margin-bottom: 7mm; }
+.kunye dl { display: grid; grid-template-columns: 38mm 1fr; row-gap: 1.6mm; margin: 0 0 7mm; }
+.kunye dt { font-weight: 600; color: #111827; }
+.kunye dd { margin: 0; overflow-wrap: anywhere; }
+.kunye-not { font-size: 9pt; color: #6b7280; border-top: 1px solid #d9dde3; padding-top: 3mm; }

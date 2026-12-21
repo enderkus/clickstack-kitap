@@ -1,0 +1,18 @@
+# Vitrin: statik sayfa + iki ters vekil (reverse proxy)
+server {
+  listen 80;
+  root /usr/share/nginx/html;
+
+  # Uygulamanın API'si: Bölüm 7'deki web servisi
+  location /api/ {
+    proxy_pass http://web:3000/;
+  }
+
+  # Tarayıcı telemetrisi: ClickStack'in OTLP/HTTP adresi.
+  # API anahtarı tarayıcıya gönderilmez; Nginx onu burada ekler.
+  location /otel/ {
+    proxy_pass http://clickstack:4318/;
+    proxy_set_header authorization "${CLICKSTACK_API_KEY}";
+    client_max_body_size 10m;
+  }
+}

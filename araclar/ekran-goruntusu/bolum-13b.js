@@ -1,0 +1,32 @@
+// Bölüm 13 (2. adım): Kitapçı dashboard'una alarmlı bir kutu ekle.
+const { UI, tarayici, girisYap } = require('./ortak');
+const DIZIN = '/gorseller/bolum-13';
+(async () => {
+  const { browser, context, page } = await tarayici();
+  await girisYap(page, context);
+  const d = (await (await page.request.get(UI + '/api/dashboards')).json()).find(d => d.name.startsWith('Kitapçı'));
+  await page.goto(`${UI}/dashboards/${d.id || d._id}`, { waitUntil: 'networkidle' });
+  await page.waitForTimeout(3000);
+  await page.getByRole('button', { name: 'Add' }).last().click();
+  await page.getByText('New Tile').click(); await page.waitForTimeout(2000);
+  await page.locator('input[name=name]').fill('Stok tükenmeleri');
+  await page.getByPlaceholder(/Search your events/).nth(1).fill('ServiceName:"katalog" "Stokta kalmadı"');
+  await page.getByRole('button', { name: 'Add alert' }).click(); await page.waitForTimeout(1200);
+  await page.locator('select[name="alert.thresholdType"]').selectOption({ index: 0 });
+  await page.locator('input[name="alert.threshold"]').fill('1');
+  await page.locator('select[name="alert.interval"]').selectOption('1m').catch(async () => page.locator('select[name="alert.interval"]').selectOption({ label: '1 minute' }));
+  await page.locator('input[name="alert.displayName"]').fill('Stok tükendi');
+  await page.getByPlaceholder(/Select a Webhook|Webhook/).last().click(); await page.waitForTimeout(800);
+  await page.getByRole('option', { name: /Yerel alıcı/ }).click(); await page.waitForTimeout(500);
+  await page.locator('textarea[name="alert.note"]').fill('Stokta kalmayan bir kitap satılmaya çalışıldı. Stok ekleyin: `UPDATE kitaplar SET stok = 20 WHERE id = ...`');
+  await page.getByRole('button', { name: 'Run' }).last().click(); await page.waitForTimeout(3000);
+  const m = page.locator('.mantine-Modal-content').last();
+  await m.evaluate(e => e.querySelector('.mantine-Modal-body')?.scrollTo(0, 99999));
+  await page.mouse.move(720, 600); await page.mouse.wheel(0, 2000); await page.waitForTimeout(1200);
+  await page.screenshot({ path: `${DIZIN}/04-kutu-alarmi.png` });
+  await page.getByRole('button', { name: 'Save', exact: true }).click(); await page.waitForTimeout(3000);
+  await page.screenshot({ path: '/work/k13-kaydedildi.png' });
+  const alarmlar = await (await page.request.get(UI + '/api/alerts')).json();
+  console.log(JSON.stringify((alarmlar.data || alarmlar).map(a => [a.name || a.displayName, a.source, a.interval, a.threshold, a.thresholdType, a.state])));
+  await browser.close();
+})().catch(e => { console.error(e); process.exit(1); });

@@ -1,0 +1,13 @@
+/* Açık lisanslı (SIL OFL 1.1) yazı tipleri: araclar/yayin/yazitipleri/ */
+@font-face { font-family: "Source Serif 4"; src: url("yazitipleri/SourceSerif4-Regular.ttf"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "Source Serif 4"; src: url("yazitipleri/SourceSerif4-It.ttf"); font-weight: 400; font-style: italic; }
+@font-face { font-family: "Source Serif 4"; src: url("yazitipleri/SourceSerif4-Semibold.ttf"); font-weight: 600; font-style: normal; }
+@font-face { font-family: "Source Serif 4"; src: url("yazitipleri/SourceSerif4-Bold.ttf"); font-weight: 700; font-style: normal; }
+@font-face { font-family: "Source Serif 4"; src: url("yazitipleri/SourceSerif4-BoldIt.ttf"); font-weight: 700; font-style: italic; }
+@font-face { font-family: "Source Sans 3"; src: url("yazitipleri/SourceSans3-Regular.ttf"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "Source Sans 3"; src: url("yazitipleri/SourceSans3-It.ttf"); font-weight: 400; font-style: italic; }
+@font-face { font-family: "Source Sans 3"; src: url("yazitipleri/SourceSans3-Semibold.ttf"); font-weight: 600; font-style: normal; }
+@font-face { font-family: "Source Sans 3"; src: url("yazitipleri/SourceSans3-Bold.ttf"); font-weight: 700; font-style: normal; }
+@font-face { font-family: "JetBrains Mono"; src: url("yazitipleri/JetBrainsMono-Regular.ttf"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "JetBrains Mono"; src: url("yazitipleri/JetBrainsMono-Italic.ttf"); font-weight: 400; font-style: italic; }
+@font-face { font-family: "JetBrains Mono"; src: url("yazitipleri/JetBrainsMono-Bold.ttf"); font-weight: 700; font-style: normal; }

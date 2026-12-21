@@ -1,0 +1,57 @@
+# Bölüm 7: Kitapçı uygulaması iki servisle: web (Node.js) -> katalog (Python) -> PostgreSQL.
+# Bölüm 6'daki katalog servisi ve veritabanı aynen kullanılır.
+name: kitapci
+
+services:
+  postgres:
+    image: postgres:17.7-alpine
+    environment:
+      POSTGRES_USER: kitapci
+      POSTGRES_PASSWORD: kitapci
+      POSTGRES_DB: kitapci
+    volumes:
+      - ../bolum-06-python/veritabani.sql:/docker-entrypoint-initdb.d/01-veritabani.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "kitapci"]
+      interval: 2s
+      retries: 30
+
+  katalog:
+    build: ../bolum-06-python/katalog
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:5000:5000"
+    environment:
+      OTEL_SERVICE_NAME: katalog
+      OTEL_RESOURCE_ATTRIBUTES: service.version=1.0.0,deployment.environment.name=gelistirme
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://clickstack:4318
+      OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+      OTEL_EXPORTER_OTLP_HEADERS: authorization=${CLICKSTACK_API_KEY:?CLICKSTACK_API_KEY ayarlı değil}
+      OTEL_METRIC_EXPORT_INTERVAL: "10000"
+      OTEL_SEMCONV_STABILITY_OPT_IN: http,database
+
+  web:
+    build: ./web
+    depends_on:
+      - katalog
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      KATALOG_URL: http://katalog:5000
+      OTEL_SERVICE_NAME: web
+      OTEL_RESOURCE_ATTRIBUTES: service.version=1.0.0,deployment.environment.name=gelistirme
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://clickstack:4318
+      OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+      OTEL_EXPORTER_OTLP_HEADERS: authorization=${CLICKSTACK_API_KEY:?CLICKSTACK_API_KEY ayarlı değil}
+      OTEL_METRIC_EXPORT_INTERVAL: "10000"
+      # Bulut sağlayıcılarını (AWS, GCP, Azure) yoklayan algılayıcıları kapat; yalnızca bunları kullan
+      OTEL_NODE_RESOURCE_DETECTORS: env,host,os,process,serviceinstance,container
+      # Her TCP bağlantısı ve DNS sorgusu için span üretme
+      OTEL_NODE_DISABLED_INSTRUMENTATIONS: net,dns,router
+
+networks:
+  default:
+    name: clickstack-ag
+    external: true

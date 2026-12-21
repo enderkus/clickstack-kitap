@@ -1,0 +1,44 @@
+# Bölüm 17: ClickHouse ve MongoDB'ye yalnızca ClickStack bileşenleri bağlanabilsin.
+# Varsayılan olarak kümedeki her pod bu servislere ulaşabiliyor.
+# NetworkPolicy'nin işlemesi için kümenin ağ eklentisinin (CNI) desteklemesi gerekir.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: clickhouse-erisimi
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: clickhouse-server
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchExpressions:
+              - key: app.kubernetes.io/name
+                operator: In
+                values:
+                  - clickstack            # arayüz ve API
+                  - otel-collector        # veri yazan collector
+                  - clickhouse-operator   # ClickHouse'u yöneten operatör
+                  - clickhouse-server     # (çok kopyalı kurulumlarda) ClickHouse'un kendisi
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: mongodb-erisimi
+spec:
+  podSelector:
+    matchLabels:
+      app: clickstack-mongodb-svc
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: clickstack
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: mongodb-kubernetes-operator
+        - podSelector:
+            matchLabels:
+              app: clickstack-mongodb-svc

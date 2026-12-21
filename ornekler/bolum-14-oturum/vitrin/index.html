@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <title>Kitapçı</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; color: #222; }
+    header { display: flex; justify-content: space-between; align-items: center; }
+    ul { list-style: none; padding: 0; }
+    li { display: flex; justify-content: space-between; align-items: center; padding: .6rem 0; border-bottom: 1px solid #eee; }
+    button { padding: .35rem .8rem; cursor: pointer; }
+    section { margin-top: 1.5rem; padding: 1rem; background: #f6f6f6; border-radius: 6px; }
+    #mesaj { min-height: 1.4rem; margin-top: 1rem; font-weight: 600; }
+    .hata { color: #b00020; } .tamam { color: #1b5e20; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>📚 Kitapçı</h1>
+    <button id="giris">Giriş yap</button>
+  </header>
+  <ul id="kitaplar"><li>Yükleniyor...</li></ul>
+  <div id="mesaj"></div>
+  <section>
+    <label>Kupon kodu: <input id="kupon" placeholder="KITAP10"></label>
+    <button id="kupon-uygula">Uygula</button>
+    <button id="rapor">Satış raporu</button>
+  </section>
+  <section>
+    <form id="bulten">
+      <label>Bülten için e-posta: <input id="eposta" type="email" placeholder="ornek@eposta.com"></label>
+      <button type="submit">Kaydol</button>
+    </form>
+  </section>
+  <script src="/uygulama.js"></script>
+</body>
+</html>

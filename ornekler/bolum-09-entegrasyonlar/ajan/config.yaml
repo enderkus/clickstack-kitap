@@ -1,0 +1,152 @@
+# Kitapçı sunucusunun ajanı. Topladıkları:
+#   - Uygulamaların (web, katalog) OTLP verisi
+#   - Nginx erişim log'ları (JSON)
+#   - PostgreSQL log'ları (CSV) ve metrikleri
+#   - Redis metrikleri
+
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+  file_log/nginx:
+    include: [/var/log/nginx/erisim.log]
+    start_at: beginning
+    storage: file_storage
+    operators:
+      - type: json_parser
+        parse_from: body
+        parse_to: attributes
+        timestamp:
+          parse_from: attributes.time_local
+          layout: '%d/%b/%Y:%H:%M:%S %z'
+        severity:
+          parse_from: attributes.status
+          overwrite_text: true   # seviye metni "200" değil "INFO" olsun
+          mapping:
+            info: [2xx, 3xx]
+            warn: 4xx
+            error: 5xx
+
+  file_log/postgres:
+    include: [/var/log/postgresql/*.csv]
+    start_at: beginning
+    storage: file_storage
+    # Çok satırlı sorgular tek bir kayıt olsun: her kayıt bir tarihle başlar
+    multiline:
+      line_start_pattern: '^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}'
+    operators:
+      - type: csv_parser
+        parse_from: body
+        parse_to: attributes
+        header: 'log_time,user_name,database_name,process_id,connection_from,session_id,session_line_num,command_tag,session_start_time,virtual_transaction_id,transaction_id,error_severity,sql_state_code,message,detail,hint,internal_query,internal_query_pos,context,query,query_pos,location,application_name,backend_type,leader_pid,query_id'
+        lazy_quotes: true
+        timestamp:
+          parse_from: attributes.log_time
+          layout: '%Y-%m-%d %H:%M:%S.%L %Z'
+        severity:
+          parse_from: attributes.error_severity
+          overwrite_text: true
+          mapping:
+            debug: [DEBUG1, DEBUG2, DEBUG3, DEBUG4, DEBUG5]
+            info: [LOG, INFO, NOTICE]
+            warn: WARNING
+            error: ERROR
+            fatal: [FATAL, PANIC]
+      - type: move
+        from: attributes.message
+        to: body
+
+  postgresql:
+    endpoint: postgres:5432
+    transport: tcp
+    username: otel_izleme
+    password: ${env:POSTGRES_IZLEME_PAROLASI}
+    databases: [kitapci]
+    collection_interval: 10s
+    tls:
+      insecure: true
+
+  redis:
+    endpoint: redis:6379
+    collection_interval: 10s
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 200
+
+  resource_detection:
+    detectors: [env, system]
+
+  # Docker'ın sağlık kontrolü (pg_isready) her 2 saniyede bir yerel soketten bağlanıyor ve
+  # her seferinde log üretiyor. Bu gürültüyü ClickStack'e göndermeden at.
+  filter/saglik-kontrolu:
+    error_mode: ignore
+    logs:
+      log_record:
+        - 'attributes["connection_from"] == "[local]"'
+
+  resource/nginx:
+    attributes:
+      - { key: service.name, value: nginx, action: upsert }
+  resource/postgres:
+    attributes:
+      - { key: service.name, value: postgresql, action: upsert }
+  resource/redis:
+    attributes:
+      - { key: service.name, value: redis, action: upsert }
+
+exporters:
+  otlp_http/clickstack:
+    endpoint: http://clickstack:4318
+    headers:
+      authorization: ${env:CLICKSTACK_API_KEY}
+    sending_queue:
+      enabled: true
+      storage: file_storage
+      batch:
+        flush_timeout: 5s
+        min_size: 1000
+        max_size: 10000
+
+extensions:
+  health_check:
+    endpoint: 0.0.0.0:13133
+  file_storage:
+    directory: /var/lib/otelcol/kuyruk
+
+service:
+  extensions: [health_check, file_storage]
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter]
+      exporters: [otlp_http/clickstack]
+    metrics:
+      receivers: [otlp]
+      processors: [memory_limiter]
+      exporters: [otlp_http/clickstack]
+    logs:
+      receivers: [otlp]
+      processors: [memory_limiter]
+      exporters: [otlp_http/clickstack]
+    logs/nginx:
+      receivers: [file_log/nginx]
+      processors: [memory_limiter, resource/nginx, resource_detection]
+      exporters: [otlp_http/clickstack]
+    logs/postgres:
+      receivers: [file_log/postgres]
+      processors: [memory_limiter, filter/saglik-kontrolu, resource/postgres, resource_detection]
+      exporters: [otlp_http/clickstack]
+    metrics/postgres:
+      receivers: [postgresql]
+      processors: [memory_limiter, resource/postgres, resource_detection]
+      exporters: [otlp_http/clickstack]
+    metrics/redis:
+      receivers: [redis]
+      processors: [memory_limiter, resource/redis, resource_detection]
+      exporters: [otlp_http/clickstack]

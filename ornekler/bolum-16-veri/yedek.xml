@@ -1,0 +1,7 @@
+<!-- ClickHouse'un BACKUP komutuyla yazabileceği klasör. -->
+<!-- /var/lib/clickhouse, Bölüm 3'teki kurulumda .volumes/ch_data klasörüne bağlı. -->
+<clickhouse>
+  <backups>
+    <allowed_path>/var/lib/clickhouse/yedekler/</allowed_path>
+  </backups>
+</clickhouse>

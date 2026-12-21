@@ -1,0 +1,36 @@
+{
+  "name": "Kitapçı — API ile oluşturuldu",
+  "tags": ["bolum-18", "kod-olarak"],
+  "tiles": [
+    {
+      "name": "Servis başına istek",
+      "x": 0, "y": 0, "w": 12, "h": 6,
+      "config": {
+        "displayType": "line",
+        "sourceId": "TRACES",
+        "select": [{ "aggFn": "count", "where": "SpanKind:Server", "whereLanguage": "lucene", "alias": "istek" }],
+        "groupBy": "ServiceName"
+      }
+    },
+    {
+      "name": "Hatalı span",
+      "x": 12, "y": 0, "w": 6, "h": 6,
+      "config": {
+        "displayType": "number",
+        "sourceId": "TRACES",
+        "select": [{ "aggFn": "count", "where": "StatusCode:Error", "whereLanguage": "lucene", "alias": "hata" }]
+      }
+    },
+    {
+      "name": "p95 süre (ms)",
+      "x": 18, "y": 0, "w": 6, "h": 6,
+      "config": {
+        "displayType": "line",
+        "sourceId": "TRACES",
+        "select": [{ "aggFn": "quantile", "level": 0.95, "valueExpression": "Duration / 1e6",
+                     "where": "SpanKind:Server", "whereLanguage": "lucene", "alias": "p95" }],
+        "groupBy": "ServiceName"
+      }
+    }
+  ]
+}

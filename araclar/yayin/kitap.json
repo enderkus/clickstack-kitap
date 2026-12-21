@@ -1,0 +1,10 @@
+{
+  "baslik": "Sıfırdan Uzmanlığa ClickStack",
+  "alt_baslik": "ClickHouse ile Açık Kaynak Gözlemlenebilirlik",
+  "yazar": "Ender Kuş",
+  "yazar_baglanti": "https://www.linkedin.com/in/ender-kus/",
+  "surum_notu": "ClickStack 2.49.0 · Aralık 2026",
+  "aciklama": "Log, metrik ve trace'leri tek yerde toplamak, aramak, görselleştirmek ve alarm kurmak için ClickStack'i sıfırdan üretime kadar anlatan, her komutu denenmiş Türkçe kitap.",
+  "dosya_adi": "sifirdan-uzmanliga-clickstack",
+  "varsayilan_depo": "enderkus/clickstack-kitap"
+}

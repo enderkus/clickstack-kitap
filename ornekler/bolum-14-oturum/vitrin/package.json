@@ -1,0 +1,17 @@
+{
+  "name": "kitapci-vitrin",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Kitapçı uygulamasının tarayıcı arayüzü (Bölüm 14: oturum kaydı)",
+  "scripts": {
+    "build": "esbuild src/uygulama.js --bundle --format=iife --minify --target=es2020 --outfile=dist/uygulama.js"
+  },
+  "dependencies": {
+    "@clickhouse/clickstack-browser": "1.2.1",
+    "@opentelemetry/api": "1.9.1",
+    "@opentelemetry/browser-sdk": "0.6.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

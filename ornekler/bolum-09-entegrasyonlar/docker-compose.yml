@@ -1,0 +1,101 @@
+# Bölüm 9: Kitapçı uygulaması, önünde Nginx, yanında Redis ve hepsini izleyen bir ajanla.
+# Bölüm 7'deki servisler aynen kullanılır; tek fark, uygulamaların verisini ClickStack'e değil ajana göndermesi.
+name: kitapci
+
+x-otel: &otel
+  OTEL_RESOURCE_ATTRIBUTES: service.version=1.0.0,deployment.environment.name=gelistirme
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://ajan:4318   # API anahtarı yok: onu ajan ekliyor
+  OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+  OTEL_METRIC_EXPORT_INTERVAL: "10000"
+
+services:
+  postgres:
+    image: postgres:17.7-alpine
+    environment:
+      POSTGRES_USER: kitapci
+      POSTGRES_PASSWORD: kitapci
+      POSTGRES_DB: kitapci
+    # Log dizini Docker volume'u olduğu için root'a ait oluyor. PostgreSQL'i başlatmadan önce
+    # dizinin sahibini postgres kullanıcısı yapıyoruz.
+    entrypoint: ["sh", "-c", "chown postgres:postgres /var/log/postgresql && exec docker-entrypoint.sh \"$$@\"", "--"]
+    # Log'ları CSV olarak bir dosyaya yaz; 200 ms'den uzun süren sorguları da log'la
+    command:
+      - postgres
+      - -c
+      - logging_collector=on
+      - -c
+      - log_destination=csvlog
+      - -c
+      - log_directory=/var/log/postgresql
+      - -c
+      - log_file_mode=0644
+      - -c
+      - log_min_duration_statement=200
+      - -c
+      - log_connections=on
+    volumes:
+      - ../bolum-06-python/veritabani.sql:/docker-entrypoint-initdb.d/01-veritabani.sql:ro
+      - ./postgres/izleme-kullanicisi.sql:/docker-entrypoint-initdb.d/02-izleme-kullanicisi.sql:ro
+      - postgres-loglari:/var/log/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "kitapci"]
+      interval: 2s
+      retries: 30
+
+  katalog:
+    build: ../bolum-06-python/katalog
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      <<: *otel
+      OTEL_SERVICE_NAME: katalog
+      OTEL_SEMCONV_STABILITY_OPT_IN: http,database
+
+  web:
+    build: ../bolum-07-nodejs/web
+    depends_on:
+      - katalog
+    environment:
+      <<: *otel
+      KATALOG_URL: http://katalog:5000
+      OTEL_SERVICE_NAME: web
+      OTEL_NODE_RESOURCE_DETECTORS: env,host,os,process,serviceinstance,container
+      OTEL_NODE_DISABLED_INSTRUMENTATIONS: net,dns,router
+
+  nginx:
+    image: nginx:1.30.9-alpine
+    depends_on:
+      - web
+    ports:
+      - "127.0.0.1:8088:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - nginx-loglari:/var/log/nginx
+
+  redis:
+    image: redis:8.12.2-alpine
+
+  ajan:
+    image: otel/opentelemetry-collector-contrib:0.167.0
+    command: ["--config=/etc/otelcol-contrib/config.yaml"]
+    hostname: kitapci-sunucu
+    user: "0:0"
+    environment:
+      CLICKSTACK_API_KEY: ${CLICKSTACK_API_KEY:?CLICKSTACK_API_KEY ayarlı değil}
+      POSTGRES_IZLEME_PAROLASI: otel_izleme
+    volumes:
+      - ./ajan/config.yaml:/etc/otelcol-contrib/config.yaml:ro
+      - nginx-loglari:/var/log/nginx:ro
+      - postgres-loglari:/var/log/postgresql:ro
+      - kuyruk:/var/lib/otelcol/kuyruk
+
+volumes:
+  nginx-loglari:
+  postgres-loglari:
+  kuyruk:
+
+networks:
+  default:
+    name: clickstack-ag
+    external: true
