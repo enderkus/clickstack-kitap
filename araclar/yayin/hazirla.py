@@ -160,8 +160,12 @@ def ana_sayfa():
     md = re.sub(r"<!-- site:atla -->.*?<!-- /site:atla -->\n*", "", md, flags=re.S)
     md = md.replace("](kitap/", "](")
     # Depodaki diğer dosyalara verilen göreli bağlantılar sitede yok; GitHub'daki karşılıklarına çevir
-    md = re.sub(r"\]\(((?:araclar|ornekler)/[^)#\s]+)\)",
-                lambda m: f"]({GH}/{'tree' if (KOK / m.group(1)).is_dir() else 'blob'}/main/{m.group(1).rstrip('/')})", md)
+    def depo_baglantisi(m):
+        yol = m.group(1)
+        if (KOK / "kitap" / yol).exists() or not (KOK / yol).exists():
+            return m.group(0)
+        return f"]({GH}/{'tree' if (KOK / yol).is_dir() else 'blob'}/main/{yol.rstrip('/')})"
+    md = re.sub(r"\]\((?!https?:|#|mailto:)([^)#\s]+)\)", depo_baglantisi, md)
     md = re.sub(r"`(bolum-\d\d-[a-z0-9-]+)`",
                 lambda m: f"[`{m.group(1)}`]({GH}/tree/main/ornekler/{m.group(1)})"
                 if (KOK / "ornekler" / m.group(1)).is_dir() else m.group(0), md)
@@ -197,7 +201,7 @@ site_name: {yaml_metni(AYAR['baslik'])}
 site_description: {yaml_metni(AYAR['aciklama'])}
 site_url: {SITE}
 site_author: {yaml_metni(AYAR['yazar'])}
-copyright: {yaml_metni(f'Yazar: <a href="{AYAR["yazar_baglanti"]}">{AYAR["yazar"]}</a>')}
+copyright: {yaml_metni(f'{AYAR["telif"]} Yalnızca kişisel eğitim amacıyla kullanılabilir; kopyalanması ve satılması yasaktır. <a href="{GH}/blob/main/LICENSE.md">Lisans</a> · Yazar: <a href="{AYAR["yazar_baglanti"]}">{AYAR["yazar"]}</a>')}
 repo_url: {GH}
 repo_name: {DEPO}
 docs_dir: docs
@@ -313,9 +317,12 @@ def kunye():
         html.append(f"<dt>{ad}</dt><dd>{deger}</dd>")
         md.append(f"{ad}: [{metin}]({baglanti})\\" if baglanti else f"{ad}: {metin}\\")
     md[-1] = md[-1].rstrip("\\")
-    html += ["</dl>", '<p class="kunye-not">Kitaptaki komutlar ve çıktılar, belirtilen sürümlerle gerçek bir ortamda '
+    lisans = f"{GH}/blob/main/LICENSE.md"
+    html += ["</dl>", f'<p class="kunye-telif">{AYAR["telif"]}<br>{AYAR["lisans_ozeti"]} '
+             f'Ayrıntılar: <a href="{lisans}">{lisans}</a></p>', '<p class="kunye-not">Kitaptaki komutlar ve çıktılar, belirtilen sürümlerle gerçek bir ortamda '
              "çalıştırılarak alındı. Daha yeni sürümlerde ekranlar ve ayrıntılar farklı olabilir.</p>", "</div>"]
-    md += ["", "Kitaptaki komutlar ve çıktılar, belirtilen sürümlerle gerçek bir ortamda çalıştırılarak alındı. "
+    md += ["", f"{AYAR['telif']} {AYAR['lisans_ozeti']} Ayrıntılar: [{GH}/blob/main/LICENSE.md]({GH}/blob/main/LICENSE.md)",
+           "", "Kitaptaki komutlar ve çıktılar, belirtilen sürümlerle gerçek bir ortamda çalıştırılarak alındı. "
            "Daha yeni sürümlerde ekranlar ve ayrıntılar farklı olabilir.", ":::"]
     return "\n".join(html) + "\n", "\n".join(md) + "\n"
 
@@ -349,6 +356,7 @@ def kitap_hazirla(onsoz, gruplar):
             f"description: {yaml_metni(AYAR['aciklama'])}",
             f"date: {yaml_metni(AYAR['surum_notu'].split('·')[-1].strip())}",
             "toc-title: İçindekiler",
+            f"rights: {yaml_metni(AYAR['telif'] + ' ' + AYAR['lisans_ozeti'])}",
             f"identifier:\n  - scheme: URI\n    text: {GH}"]
     if AYAR["yazar"]:
         meta.append(f"author: {yaml_metni(AYAR['yazar'])}")

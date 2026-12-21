@@ -93,4 +93,5 @@ hr { border: none; border-top: 1px solid #d0d7de; margin: 6mm 0; }
 .kunye dl { display: grid; grid-template-columns: 38mm 1fr; row-gap: 1.6mm; margin: 0 0 7mm; }
 .kunye dt { font-weight: 600; color: #111827; }
 .kunye dd { margin: 0; overflow-wrap: anywhere; }
+.kunye-telif { font-size: 9.5pt; color: #111827; border-top: 1px solid #d9dde3; padding-top: 3mm; margin-bottom: 3mm; }
 .kunye-not { font-size: 9pt; color: #6b7280; border-top: 1px solid #d9dde3; padding-top: 3mm; }

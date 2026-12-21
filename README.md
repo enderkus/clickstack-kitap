@@ -2,7 +2,7 @@
 
 ### ClickHouse ile Açık Kaynak Gözlemlenebilirlik
 
-**Yazar:** [Ender Kuş](https://www.linkedin.com/in/ender-kus/)
+**Yazar:** [Ender Kuş](https://www.linkedin.com/in/ender-kus/) · © 2026 Tüm hakları saklıdır · Yalnızca kişisel eğitim amaçlı kullanılabilir ([Lisans](LICENSE.md))
 
 <!-- site:atla -->
 **Okuyun:** [Web sürümü](https://enderkus.github.io/clickstack-kitap/) · [PDF](https://enderkus.github.io/clickstack-kitap/indir/sifirdan-uzmanliga-clickstack.pdf) · [EPUB](https://enderkus.github.io/clickstack-kitap/indir/sifirdan-uzmanliga-clickstack.epub)
@@ -130,3 +130,9 @@ Ekran görüntüleri Docker içinde çalışan Playwright ile üretilir: `aracla
 | A | [Port ve Komut Başvuru Kartı](kitap/ek-a-basvuru-karti.md) |
 | B | [Türkçe–İngilizce Terimler Sözlüğü](kitap/ek-b-sozluk.md) |
 | C | [Kaynaklar ve İleri Okuma](kitap/ek-c-kaynaklar.md) |
+
+## Lisans
+
+© 2026 Ender Kuş. Tüm hakları saklıdır.
+
+Bu kitap ve örnekleri **yalnızca kişisel eğitim amacıyla** kullanılabilir: okuyabilir, indirebilir, örnekleri kendi bilgisayarınızda çalıştırıp değiştirebilirsiniz. Yazarın yazılı izni olmadan kopyalanması, çoğaltılması, başka bir yerde yayımlanması, dağıtılması, satılması, ticari amaçla kullanılması, çevrilmesi ve eğitim materyali olarak kullanılması yasaktır. Ayrıntılar ve üçüncü taraf içerikler (yazı tipleri, ticari markalar) için [LICENSE.md](LICENSE.md) dosyasına bakın.
